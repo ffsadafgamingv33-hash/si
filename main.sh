@@ -1,74 +1,106 @@
 #!/bin/bash
 
+# ================
+# SAFE ANIMATED SYSTEM FETCH
+# No internet, no curl
+# ================
+
 # Colors
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-CYAN='\033[0;36m'
-YELLOW='\033[1;33m'
-NC='\033[0m'
+RED="\e[31m"
+GREEN="\e[32m"
+CYAN="\e[36m"
+YELLOW="\e[33m"
+NC="\e[0m"
 
 clear
 
+# Spinner
+spin() {
+    chars="/-\|"
+    for i in {1..15}; do
+        for c in $chars; do
+            printf "\r${CYAN}Loading %s ${NC}" "$c"
+            sleep 0.05
+        done
+    done
+    printf "\r                \r"
+}
+
+# Progress bar
+progress() {
+    printf "${CYAN}["
+    for i in {1..20}; do
+        printf "█"
+        sleep 0.03
+    done
+    printf "]${NC}\n"
+}
+
+# Logo
 echo -e "${CYAN}"
-echo " ███████╗██╗   ██╗███████╗████████╗███████╗███╗   ███╗"
-echo " ██╔════╝╚██╗ ██╔╝██╔════╝╚══██╔══╝██╔════╝████╗ ████║"
-echo " ███████╗ ╚████╔╝ ███████╗   ██║   █████╗  ██╔████╔██║"
-echo " ╚════██║  ╚██╔╝  ╚════██║   ██║   ██╔══╝  ██║╚██╔╝██║"
-echo " ███████║   ██║   ███████║   ██║   ███████╗██║ ╚═╝ ██║"
-echo " ╚══════╝   ╚═╝   ╚══════╝   ╚═╝   ╚══════╝╚═╝     ╚═╝"
+echo " ███████╗ █████╗ ███████╗███████╗"
+echo " ██╔════╝██╔══██╗██╔════╝██╔════╝"
+echo " █████╗  ███████║███████╗█████╗  "
+echo " ██╔══╝  ██╔══██║╚════██║██╔══╝  "
+echo " ██║     ██║  ██║███████║███████╗"
+echo " ╚═╝     ╚═╝  ╚═╝╚══════╝╚══════╝"
 echo -e "${NC}"
 
-echo -e "${GREEN}🖥️  Hostname:${NC} $(hostname)"
-echo -e "${GREEN}👤 User:${NC} $(whoami)"
-echo -e "${GREEN}🧠 OS:${NC} $(lsb_release -d | cut -f2)"
-echo -e "${GREEN}🐧 Kernel:${NC} $(uname -r)"
-echo -e "${GREEN}🧩 Architecture:${NC} $(uname -m)"
-echo -e "${GREEN}⏱️  Uptime:${NC} $(uptime -p)"
-echo -e "${GREEN}🖥️  Shell:${NC} $SHELL"
-echo ""
+spin
+progress
 
-echo -e "${YELLOW}📊 CPU Info${NC}"
+# Reveal function
+show() {
+    echo -e "$1"
+    sleep 0.15
+}
+
+show "${GREEN}👤 User:${NC} $(whoami)"
+show "${GREEN}🖥 Host:${NC} $(hostname)"
+show "${GREEN}🐧 OS:${NC} $(grep PRETTY_NAME /etc/os-release | cut -d= -f2 | tr -d '"')"
+show "${GREEN}⚙ Kernel:${NC} $(uname -r)"
+show "${GREEN}⏱ Uptime:${NC} $(uptime -p)"
+show "${GREEN}🧩 Arch:${NC} $(uname -m)"
+
+echo ""
+show "${YELLOW}🧠 CPU"
 lscpu | grep -E "Model name|CPU\(s\)|Thread|Core|MHz"
 
 echo ""
-echo -e "${YELLOW}💾 Memory${NC}"
+show "${YELLOW}💾 RAM"
 free -h
 
 echo ""
-echo -e "${YELLOW}🧠 Swap${NC}"
-swapon --show
+show "${YELLOW}🔁 Swap"
+swapon --show || echo "No swap"
 
 echo ""
-echo -e "${YELLOW}📀 Disk Usage${NC}"
+show "${YELLOW}📀 Disk"
 df -h --total
 
 echo ""
-echo -e "${YELLOW}📦 Inode Usage${NC}"
+show "${YELLOW}📦 Inode"
 df -i
 
 echo ""
-echo -e "${YELLOW}📁 Mounted Drives${NC}"
-lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE
+show "${YELLOW}📁 Mounts"
+lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT
 
 echo ""
-echo -e "${YELLOW}🌡️ CPU Temperature${NC}"
-if command -v sensors &> /dev/null; then
-  sensors
-else
-  echo "sensors not installed"
-fi
-
-echo ""
-echo -e "${YELLOW}📡 Network${NC}"
+show "${YELLOW}🌐 Network"
 ip -br a
 
 echo ""
-echo -e "${YELLOW}⚡ Disk IO${NC}"
-iostat -dx 1 1 2>/dev/null || echo "Install sysstat for iostat"
+show "${YELLOW}🌡 Temperature"
+if command -v sensors >/dev/null; then
+    sensors
+else
+    echo "lm-sensors not installed"
+fi
 
 echo ""
-echo -e "${YELLOW}🔥 Top Processes (CPU)${NC}"
-ps -eo pid,ppid,cmd,%cpu,%mem --sort=-%cpu | head
+show "${YELLOW}🔥 Top Processes"
+ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 10
 
 echo ""
-echo -e "${GREEN}✔ System Scan Complete${NC}"
+echo -e "${GREEN}✔ Animated Safe Scan Complete${NC}"
