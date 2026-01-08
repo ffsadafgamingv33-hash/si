@@ -1,106 +1,99 @@
 #!/bin/bash
 
-# ================
-# SAFE ANIMATED SYSTEM FETCH
-# No internet, no curl
-# ================
-
-# Colors
-RED="\e[31m"
-GREEN="\e[32m"
-CYAN="\e[36m"
-YELLOW="\e[33m"
-NC="\e[0m"
+# ===== ANSI COLORS =====
+RED="\033[31m"
+GREEN="\033[32m"
+CYAN="\033[36m"
+YELLOW="\033[33m"
+NC="\033[0m"
 
 clear
 
-# Spinner
-spin() {
-    chars="/-\|"
-    for i in {1..15}; do
-        for c in $chars; do
-            printf "\r${CYAN}Loading %s ${NC}" "$c"
-            sleep 0.05
-        done
+# Typing animation
+type() {
+  text="$1"
+  for ((i=0;i<${#text};i++)); do
+    printf "%s" "${text:$i:1}"
+    sleep 0.01
+  done
+  echo
+}
+
+# Spinner animation
+spinner() {
+  chars="|/-\\"
+  for i in {1..25}; do
+    for ((j=0;j<${#chars};j++)); do
+      printf "\r${CYAN}Scanning ${chars:$j:1}${NC}"
+      sleep 0.05
     done
-    printf "\r                \r"
+  done
+  printf "\r                \r"
 }
 
-# Progress bar
-progress() {
-    printf "${CYAN}["
-    for i in {1..20}; do
-        printf "█"
-        sleep 0.03
-    done
-    printf "]${NC}\n"
+# Loading bar
+bar() {
+  printf "${CYAN}["
+  for i in {1..25}; do
+    printf "█"
+    sleep 0.03
+  done
+  printf "]${NC}\n"
 }
 
-# Logo
-echo -e "${CYAN}"
-echo " ███████╗ █████╗ ███████╗███████╗"
-echo " ██╔════╝██╔══██╗██╔════╝██╔════╝"
-echo " █████╗  ███████║███████╗█████╗  "
-echo " ██╔══╝  ██╔══██║╚════██║██╔══╝  "
-echo " ██║     ██║  ██║███████║███████╗"
-echo " ╚═╝     ╚═╝  ╚═╝╚══════╝╚══════╝"
-echo -e "${NC}"
+# ASCII logo
+type "${CYAN}███████╗ █████╗ ███████╗███████╗"
+type "██╔════╝██╔══██╗██╔════╝██╔════╝"
+type "█████╗  ███████║███████╗█████╗  "
+type "██╔══╝  ██╔══██║╚════██║██╔══╝  "
+type "██║     ██║  ██║███████║███████╗"
+type "╚═╝     ╚═╝  ╚═╝╚══════╝╚══════╝${NC}"
 
-spin
-progress
+spinner
+bar
 
-# Reveal function
-show() {
-    echo -e "$1"
-    sleep 0.15
-}
+type "${GREEN}User:${NC} $(whoami)"
+type "${GREEN}Host:${NC} $(hostname)"
+type "${GREEN}OS:${NC} $(grep PRETTY_NAME /etc/os-release | cut -d= -f2 | tr -d '"')"
+type "${GREEN}Kernel:${NC} $(uname -r)"
+type "${GREEN}Uptime:${NC} $(uptime -p)"
+type "${GREEN}Arch:${NC} $(uname -m)"
 
-show "${GREEN}👤 User:${NC} $(whoami)"
-show "${GREEN}🖥 Host:${NC} $(hostname)"
-show "${GREEN}🐧 OS:${NC} $(grep PRETTY_NAME /etc/os-release | cut -d= -f2 | tr -d '"')"
-show "${GREEN}⚙ Kernel:${NC} $(uname -r)"
-show "${GREEN}⏱ Uptime:${NC} $(uptime -p)"
-show "${GREEN}🧩 Arch:${NC} $(uname -m)"
-
-echo ""
-show "${YELLOW}🧠 CPU"
+echo
+type "${YELLOW}CPU Info${NC}"
 lscpu | grep -E "Model name|CPU\(s\)|Thread|Core|MHz"
 
-echo ""
-show "${YELLOW}💾 RAM"
+echo
+type "${YELLOW}Memory${NC}"
 free -h
 
-echo ""
-show "${YELLOW}🔁 Swap"
-swapon --show || echo "No swap"
+echo
+type "${YELLOW}Swap${NC}"
+swapon --show || echo "None"
 
-echo ""
-show "${YELLOW}📀 Disk"
+echo
+type "${YELLOW}Disk${NC}"
 df -h --total
 
-echo ""
-show "${YELLOW}📦 Inode"
+echo
+type "${YELLOW}Inodes${NC}"
 df -i
 
-echo ""
-show "${YELLOW}📁 Mounts"
+echo
+type "${YELLOW}Mounts${NC}"
 lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT
 
-echo ""
-show "${YELLOW}🌐 Network"
+echo
+type "${YELLOW}Network${NC}"
 ip -br a
 
-echo ""
-show "${YELLOW}🌡 Temperature"
-if command -v sensors >/dev/null; then
-    sensors
-else
-    echo "lm-sensors not installed"
-fi
+echo
+type "${YELLOW}Temperature${NC}"
+command -v sensors >/dev/null && sensors || echo "lm-sensors not installed"
 
-echo ""
-show "${YELLOW}🔥 Top Processes"
+echo
+type "${YELLOW}Top Processes${NC}"
 ps -eo pid,comm,%cpu,%mem --sort=-%cpu | head -n 10
 
-echo ""
-echo -e "${GREEN}✔ Animated Safe Scan Complete${NC}"
+echo
+type "${GREEN}✔ Animated system scan complete${NC}"
